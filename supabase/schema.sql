@@ -41,6 +41,7 @@ create policy "Users can delete their own story projects"
   using ((select auth.uid()) = user_id);
 
 grant usage on schema public to authenticated;
+revoke all privileges on public.story_projects from anon, public;
 grant select, insert, update, delete on public.story_projects to authenticated;
 
 create or replace function public.set_story_projects_updated_at()
