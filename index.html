@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171923">
+<title>脚本小説 | プロット置き場</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<style>
+:root{color-scheme:dark;--bg:#11131a;--panel:#191c26;--panel2:#202431;--line:#303646;--text:#edf0f7;--muted:#969eaf;--accent:#a78bfa;--accent2:#8b5cf6;--danger:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.app{min-height:100vh;display:grid;grid-template-columns:248px 1fr}.side{background:#151821;border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:26px}.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px}.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#c4b5fd,#7c3aed);display:grid;place-items:center;color:#171323;font-size:19px}.side-caption{font-size:11px;color:var(--muted);letter-spacing:.12em;margin:0 0 8px 9px}.navbtn{width:100%;border:0;background:transparent;color:#c6ccda;text-align:left;padding:11px 12px;border-radius:9px;display:flex;gap:10px;align-items:center}.navbtn.active,.navbtn:hover{background:#29263a;color:#fff}.side-foot{margin-top:auto;color:var(--muted);font-size:12px}.main{min-width:0;padding:34px clamp(18px,4vw,58px) 70px;max-width:1440px;width:100%;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.eyebrow{font-size:12px;color:var(--accent);letter-spacing:.12em;font-weight:700}.h1{font-size:clamp(25px,3vw,34px);margin:4px 0 0;line-height:1.25}.muted{color:var(--muted)}.btn{border:1px solid var(--line);border-radius:9px;padding:10px 15px;background:var(--panel2);color:var(--text)}.btn:hover{filter:brightness(1.15)}.btn.primary{background:var(--accent2);border-color:var(--accent2);color:white;font-weight:650}.btn.danger{color:var(--danger);border-color:#633b45;background:#2b1b24}.btn.small{padding:7px 11px;font-size:13px}.toolbar{display:flex;gap:10px;align-items:center;margin:22px 0}.search{flex:1;max-width:460px}.field,textarea,select{width:100%;background:#12151d;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px 12px;outline:none}.field:focus,textarea:focus,select:focus{border-color:var(--accent)}textarea{resize:vertical;min-height:100px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px}.story-card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px;min-height:190px;display:flex;flex-direction:column;cursor:pointer;transition:.15s}.story-card:hover{border-color:#7763b7;transform:translateY(-2px)}.story-title{font-size:18px;font-weight:700;margin:12px 0 6px}.story-summary{font-size:13px;color:#aeb5c5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:18px;font-size:12px;color:var(--muted)}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#302b43;color:#c4b5fd}.empty{border:1px dashed #3b4252;border-radius:14px;padding:54px 20px;text-align:center;color:var(--muted)}.empty-icon{font-size:32px;margin-bottom:8px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.editor-actions{display:flex;gap:8px;flex-wrap:wrap}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form-group{display:flex;flex-direction:column;gap:7px}.form-group.full{grid-column:1/-1}.form-group label{font-size:13px;color:#c6ccda;font-weight:600}.section-title{font-size:17px;margin:30px 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}.plot-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.plot-grid .form-group:last-child{grid-column:1/-1}.statusline{font-size:12px;color:var(--muted);min-height:20px;margin-top:10px}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#29213f 0%,#11131a 55%)}.auth-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 20px 80px #0005}.auth-card h1{font-size:25px;margin:18px 0 4px}.auth-card .form-group{margin-top:14px}.auth-card .btn{width:100%;margin-top:18px}.auth-switch{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}.linkbtn{background:none;border:0;color:#c4b5fd;text-decoration:underline}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#292d3b;border:1px solid #454d60;padding:11px 18px;border-radius:10px;z-index:10;box-shadow:0 8px 30px #0007;max-width:90vw}.userline{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{padding:13px 16px;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);gap:12px}.side .side-nav,.side .side-foot{display:none}.brand{font-size:16px}.main{padding:23px 16px 50px}.top{align-items:flex-start}.form-grid,.plot-grid{grid-template-columns:1fr}.form-group.full,.plot-grid .form-group:last-child{grid-column:auto}.editor-head{align-items:flex-start;flex-direction:column}.toolbar{flex-wrap:wrap}.search{max-width:none;flex-basis:100%}}
+</style>
+</head>
+<body>
+<section id="authView" class="auth-wrap">
+ <div class="auth-card">
+  <div class="brand"><div class="brand-mark">✎</div>脚本小説</div>
+  <h1 id="authTitle">ログイン</h1><p class="muted" id="authDesc">作品とプロットをクラウドに保存します。</p>
+  <form id="authForm">
+   <div class="form-group"><label for="email">メールアドレス</label><input class="field" id="email" type="email" autocomplete="email" required></div>
+   <div class="form-group"><label for="password">パスワード</label><input class="field" id="password" type="password" minlength="6" autocomplete="current-password" required></div>
+   <button class="btn primary" id="authSubmit" type="submit">ログイン</button>
+  </form>
+  <div class="auth-switch"><span id="authSwitchText">アカウントをお持ちでない場合</span> <button class="linkbtn" id="authSwitch" type="button">新規登録</button></div>
+  <div class="statusline" id="authMessage" role="status"></div>
+ </div>
+</section>
+<div id="appView" class="app hidden">
+ <aside class="side">
+  <div class="brand"><div class="brand-mark">✎</div>脚本小説</div>
+  <div class="side-nav">
+   <p class="side-caption">LIBRARY</p>
+   <button class="navbtn active" id="allNav">▤　すべての作品</button>
+   <button class="navbtn" id="newNav">＋　新しい作品</button>
+  </div>
+  <div class="side-foot"><div class="userline" id="userEmail"></div><button class="linkbtn" id="logoutBtn" style="padding:8px 0">ログアウト</button></div>
+ </aside>
+ <main class="main">
+  <section id="listView">
+   <div class="top"><div><div class="eyebrow">YOUR STORY LIBRARY</div><h1 class="h1">プロット置き場</h1><div class="muted">物語の種を、いつでも取り出せる場所に。</div></div><button class="btn primary" id="newBtn">＋ 新しい作品</button></div>
+   <div class="toolbar"><input class="field search" id="searchInput" placeholder="タイトル・ジャンル・あらすじを検索"><select id="filterStatus" style="width:auto;min-width:130px"><option value="all">すべての状態</option><option value="idea">アイデア</option><option value="draft">執筆中</option><option value="complete">完成</option></select></div>
+   <div id="storyGrid" class="grid"></div>
+   <div id="emptyState" class="empty hidden"><div class="empty-icon">✧</div><strong>まだ作品がありません</strong><p>思いついた物語を、最初の1本として登録しましょう。</p><button class="btn primary" id="emptyNewBtn">作品を作成する</button></div>
+  </section>
+  <section id="editorView" class="hidden">
+   <div class="editor-head"><div><button class="linkbtn" id="backBtn" style="padding:0">← 作品一覧へ戻る</button><div class="eyebrow" style="margin-top:10px">STORY EDITOR</div><h1 class="h1" id="editorHeading">新しい作品</h1></div><div class="editor-actions"><button class="btn danger small hidden" id="deleteBtn">削除</button><button class="btn primary" id="saveBtn">保存する</button></div></div>
+   <form id="storyForm">
+    <div class="form-grid">
+     <div class="form-group"><label for="title">作品タイトル *</label><input class="field" id="title" required maxlength="120" placeholder="例：雨の降らない街"></div>
+     <div class="form-group"><label for="genre">ジャンル</label><input class="field" id="genre" placeholder="例：ミステリー、SF、恋愛"></div>
+     <div class="form-group"><label for="status">進行状況</label><select id="status"><option value="idea">アイデア</option><option value="draft">執筆中</option><option value="complete">完成</option></select></div>
+     <div class="form-group"><label for="logline">一言で表すと</label><input class="field" id="logline" placeholder="この物語を一文で表す"></div>
+     <div class="form-group full"><label for="summary">あらすじ</label><textarea id="summary" rows="4" placeholder="物語全体の概要を記録"></textarea></div>
+    </div>
+    <h2 class="section-title">プロット構成</h2>
+    <div class="plot-grid">
+     <div class="form-group"><label for="premise">物語の核・テーマ</label><textarea id="premise" placeholder="何を描く物語か"></textarea></div>
+     <div class="form-group"><label for="beginning">起：導入</label><textarea id="beginning" placeholder="世界観・主人公・発端"></textarea></div>
+     <div class="form-group"><label for="development">承：展開</label><textarea id="development" placeholder="出来事・葛藤・関係の変化"></textarea></div>
+     <div class="form-group"><label for="climax">転：転換・クライマックス</label><textarea id="climax" placeholder="最大の転機・対立"></textarea></div>
+     <div class="form-group"><label for="ending">結：結末</label><textarea id="ending" placeholder="結末・余韻"></textarea></div>
+    </div>
+    <h2 class="section-title">設定資料</h2>
+    <div class="form-grid">
+     <div class="form-group"><label for="characters">登場人物</label><textarea id="characters" rows="7" placeholder="名前、年齢、性格、目的、関係性など"></textarea></div>
+     <div class="form-group"><label for="worldbuilding">世界観・舞台設定</label><textarea id="worldbuilding" rows="7" placeholder="時代、場所、ルール、文化、技術など"></textarea></div>
+     <div class="form-group full"><label for="notes">メモ・未整理のアイデア</label><textarea id="notes" rows="5" placeholder="思いついたことを自由に記録"></textarea></div>
+    </div>
+   </form>
+   <div class="statusline" id="saveStatus">保存前の変更はまだクラウドに反映されていません。</div>
+  </section>
+ </main>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+const SUPABASE_URL = "https://gwmwynjkhxaywknhakcw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lGmCtn4giQA0585yjQb5yw_a9ptnK6Q";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+let currentUser = null, currentId = null, stories = [], signupMode = false, toastTimer = null;
+const statusNames = {idea:"アイデア",draft:"執筆中",complete:"完成"};
+function toast(message){$("toast").textContent=message;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),2800)}
+function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden") }
+function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser?.email||"";loadStories() }
+function setAuthMode(){ $("authTitle").textContent=signupMode?"新規アカウント登録":"ログイン";$("authDesc").textContent=signupMode?"メールアドレスとパスワードを登録します。":"作品とプロットをクラウドに保存します。";$("authSubmit").textContent=signupMode?"アカウントを作成":"ログイン";$("authSwitchText").textContent=signupMode?"すでにアカウントをお持ちの場合":"アカウントをお持ちでない場合";$("authSwitch").textContent=signupMode?"ログイン":"新規登録";$("password").autocomplete=signupMode?"new-password":"current-password";$("authMessage").textContent=""}
+$("authSwitch").onclick=()=>{signupMode=!signupMode;setAuthMode()};
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;$("authMessage").textContent="処理中…";try{const email=$("email").value.trim(),password=$("password").value;let result;if(signupMode){result=await db.auth.signUp({email,password});if(result.error)throw result.error;if(result.data.session){currentUser=result.data.user;showApp()}else{$("authMessage").textContent="確認メールを送信しました。メール内のリンクから登録を完了してください。"}}else{result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;currentUser=result.data.user;showApp()}}catch(err){$("authMessage").textContent=err.message||"認証に失敗しました。"}finally{$("authSubmit").disabled=false}};
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();currentUser=null;showAuth()};
+async function loadStories(){const {data,error}=await db.from("story_projects").select("*").order("updated_at",{ascending:false});if(error){toast("読み込みエラー："+error.message);return}stories=data||[];renderStories()}
+function renderStories(){const q=$("searchInput").value.trim().toLowerCase(),f=$("filterStatus").value;const list=stories.filter(s=>(f==="all"||s.status===f)&&[s.title,s.genre,s.summary,s.logline].join(" ").toLowerCase().includes(q));$("storyGrid").innerHTML="";$("emptyState").classList.toggle("hidden",list.length>0);$("storyGrid").classList.toggle("hidden",list.length===0);list.forEach(s=>{const card=document.createElement("article");card.className="story-card";const title=document.createElement("div");title.className="story-title";title.textContent=s.title;const genre=document.createElement("div");genre.className="muted";genre.style.fontSize="12px";genre.textContent=s.genre||"ジャンル未設定";const summary=document.createElement("div");summary.className="story-summary";summary.textContent=s.summary||s.logline||"あらすじはまだありません。";const foot=document.createElement("div");foot.className="card-foot";const pill=document.createElement("span");pill.className="pill";pill.textContent=statusNames[s.status]||"アイデア";const date=document.createElement("span");date.textContent=new Date(s.updated_at).toLocaleDateString("ja-JP");foot.append(pill,date);card.append(genre,title,summary,foot);card.onclick=()=>openEditor(s);$("storyGrid").append(card)})}
+$("searchInput").oninput=renderStories;$("filterStatus").onchange=renderStories;
+function openList(){ $("editorView").classList.add("hidden");$("listView").classList.remove("hidden");$("allNav").classList.add("active");$("newNav").classList.remove("active");loadStories() }
+function openEditor(s=null){currentId=s?.id||null;$("listView").classList.add("hidden");$("editorView").classList.remove("hidden");$("allNav").classList.remove("active");$("newNav").classList.toggle("active",!s);$("editorHeading").textContent=s?"作品を編集":"新しい作品";$("deleteBtn").classList.toggle("hidden",!s);$("storyForm").reset();const p=s?.plot||{};for(const [id,value] of Object.entries({title:s?.title||"",genre:s?.genre||"",status:s?.status||"idea",logline:s?.logline||"",summary:s?.summary||"",premise:p.premise||"",beginning:p.beginning||"",development:p.development||"",climax:p.climax||"",ending:p.ending||"",characters:s?.characters||"",worldbuilding:s?.worldbuilding||"",notes:s?.notes||""}))$(id).value=value;$("saveStatus").textContent=s?"最終更新："+new Date(s.updated_at).toLocaleString("ja-JP"):"新しい作品を作成します。";window.scrollTo({top:0,behavior:"smooth"})}
+$("newBtn").onclick=$("newNav").onclick=$("emptyNewBtn").onclick=()=>openEditor();$("backBtn").onclick=openList;
+$("saveBtn").onclick=async()=>{const title=$("title").value.trim();if(!title){toast("作品タイトルを入力してください。");$("title").focus();return}const payload={title,genre:$("genre").value.trim(),status:$("status").value,logline:$("logline").value,summary:$("summary").value,plot:{premise:$("premise").value,beginning:$("beginning").value,development:$("development").value,climax:$("climax").value,ending:$("ending").value},characters:$("characters").value,worldbuilding:$("worldbuilding").value,notes:$("notes").value};$("saveBtn").disabled=true;$("saveStatus").textContent="クラウドに保存中…";try{let result;if(currentId){result=await db.from("story_projects").update(payload).eq("id",currentId).select().single()}else{result=await db.from("story_projects").insert({...payload,user_id:currentUser.id}).select().single()}if(result.error)throw result.error;currentId=result.data.id;$("editorHeading").textContent="作品を編集";$("deleteBtn").classList.remove("hidden");$("saveStatus").textContent="保存済み："+new Date(result.data.updated_at).toLocaleString("ja-JP");toast("クラウドに保存しました");await loadStories()}catch(err){$("saveStatus").textContent="保存に失敗しました。";toast("保存エラー："+err.message)}finally{$("saveBtn").disabled=false}};
+$("deleteBtn").onclick=async()=>{if(!currentId||!confirm("この作品を削除しますか？この操作は取り消せません。"))return;const {error}=await db.from("story_projects").delete().eq("id",currentId);if(error){toast("削除エラー："+error.message);return}toast("作品を削除しました");openList()};
+$("allNav").onclick=openList;
+db.auth.getSession().then(({data})=>{currentUser=data.session?.user||null;if(currentUser)showApp();else showAuth()});
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(currentUser){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser.email||""}else showAuth()});
+</script>
+</body>
+</html>
