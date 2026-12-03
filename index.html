@@ -17,10 +17,10 @@
 <section id="authView" class="auth-wrap">
  <div class="auth-card">
   <div class="brand"><div class="brand-mark">✎</div>脚本小説</div>
-  <h1 id="authTitle">ログイン</h1><p class="muted" id="authDesc">作品とプロットをクラウドに保存します。</p>
+  <h1 id="authTitle">ログイン</h1><p class="muted" id="authDesc">4桁のログイン番号とパスワードで利用できます。</p>
   <form id="authForm">
-   <div class="form-group"><label for="email">メールアドレス</label><input class="field" id="email" type="email" autocomplete="email" required></div>
-   <div class="form-group"><label for="password">パスワード</label><input class="field" id="password" type="password" minlength="6" autocomplete="current-password" required></div>
+   <div class="form-group"><label for="loginCode">ログイン番号（4桁）</label><input class="field" id="loginCode" type="text" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="username" placeholder="例：1234" required></div>
+   <div class="form-group"><label for="pin">パスワード（4桁）</label><input class="field" id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="current-password" placeholder="数字4桁" required></div>
    <button class="btn primary" id="authSubmit" type="submit">ログイン</button>
   </form>
   <div class="auth-switch"><span id="authSwitchText">アカウントをお持ちでない場合</span> <button class="linkbtn" id="authSwitch" type="button">新規登録</button></div>
@@ -83,10 +83,26 @@ let currentUser = null, currentId = null, stories = [], signupMode = false, toas
 const statusNames = {idea:"アイデア",draft:"執筆中",complete:"完成"};
 function toast(message){$("toast").textContent=message;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),2800)}
 function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden") }
-function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser?.email||"";loadStories() }
-function setAuthMode(){ $("authTitle").textContent=signupMode?"新規アカウント登録":"ログイン";$("authDesc").textContent=signupMode?"メールアドレスとパスワードを登録します。":"作品とプロットをクラウドに保存します。";$("authSubmit").textContent=signupMode?"アカウントを作成":"ログイン";$("authSwitchText").textContent=signupMode?"すでにアカウントをお持ちの場合":"アカウントをお持ちでない場合";$("authSwitch").textContent=signupMode?"ログイン":"新規登録";$("password").autocomplete=signupMode?"new-password":"current-password";$("authMessage").textContent=""}
+function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser?.email?.split("@")[0] ? "ログイン番号："+currentUser.email.split("@")[0] : "";loadStories() }
+function setAuthMode(){ $("authTitle").textContent=signupMode?"新規登録":"ログイン";$("authDesc").textContent=signupMode?"4桁のログイン番号とパスワードを設定してください。":"登録した4桁の番号とパスワードを入力してください。";$("authSubmit").textContent=signupMode?"アカウントを作成":"ログイン";$("authSwitchText").textContent=signupMode?"すでに登録済みの場合":"初めて利用する場合";$("authSwitch").textContent=signupMode?"ログイン":"新規登録";$("pin").autocomplete=signupMode?"new-password":"current-password";$("authMessage").textContent=""}
 $("authSwitch").onclick=()=>{signupMode=!signupMode;setAuthMode()};
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authSubmit").disabled=true;$("authMessage").textContent="処理中…";try{const email=$("email").value.trim(),password=$("password").value;let result;if(signupMode){result=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(result.error)throw result.error;if(result.data.session){currentUser=result.data.user;showApp()}else{$("authMessage").textContent="確認メールを送信しました。メール内のリンクから登録を完了してください。"}}else{result=await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;currentUser=result.data.user;showApp()}}catch(err){$("authMessage").textContent=err.message||"認証に失敗しました。"}finally{$("authSubmit").disabled=false}};
+$("authForm").onsubmit=async e=>{
+ e.preventDefault();
+ $("authSubmit").disabled=true;
+ $("authMessage").textContent="認証中…";
+ try{
+  const code=$("loginCode").value.trim(),pin=$("pin").value;
+  if(!/^[0-9]{4}$/.test(code)||!/^[0-9]{4}$/.test(pin)) throw new Error("ログイン番号とパスワードは半角数字4桁で入力してください。");
+  const response=await fetch(SUPABASE_URL+"/functions/v1/story-login",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:signupMode?"signup":"login",code,pin})});
+  const payload=await response.json();
+  if(!response.ok) throw new Error(payload.error||"認証に失敗しました。");
+  const result=await db.auth.verifyOtp({token_hash:payload.token_hash,type:"magiclink"});
+  if(result.error) throw result.error;
+  currentUser=result.data.user;
+  showApp();
+ }catch(err){$("authMessage").textContent=err.message||"認証に失敗しました。"}
+ finally{$("authSubmit").disabled=false}
+};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();currentUser=null;showAuth()};
 async function loadStories(){const {data,error}=await db.from("story_projects").select("*").order("updated_at",{ascending:false});if(error){toast("読み込みエラー："+error.message);return}stories=data||[];renderStories()}
 function renderStories(){const q=$("searchInput").value.trim().toLowerCase(),f=$("filterStatus").value;const list=stories.filter(s=>(f==="all"||s.status===f)&&[s.title,s.genre,s.summary,s.logline].join(" ").toLowerCase().includes(q));$("storyGrid").innerHTML="";$("emptyState").classList.toggle("hidden",list.length>0);$("storyGrid").classList.toggle("hidden",list.length===0);list.forEach(s=>{const card=document.createElement("article");card.className="story-card";const title=document.createElement("div");title.className="story-title";title.textContent=s.title;const genre=document.createElement("div");genre.className="muted";genre.style.fontSize="12px";genre.textContent=s.genre||"ジャンル未設定";const summary=document.createElement("div");summary.className="story-summary";summary.textContent=s.summary||s.logline||"あらすじはまだありません。";const foot=document.createElement("div");foot.className="card-foot";const pill=document.createElement("span");pill.className="pill";pill.textContent=statusNames[s.status]||"アイデア";const date=document.createElement("span");date.textContent=new Date(s.updated_at).toLocaleDateString("ja-JP");foot.append(pill,date);card.append(genre,title,summary,foot);card.onclick=()=>openEditor(s);$("storyGrid").append(card)})}
@@ -98,7 +114,7 @@ $("saveBtn").onclick=async()=>{const title=$("title").value.trim();if(!title){to
 $("deleteBtn").onclick=async()=>{if(!currentId||!confirm("この作品を削除しますか？この操作は取り消せません。"))return;const {error}=await db.from("story_projects").delete().eq("id",currentId);if(error){toast("削除エラー："+error.message);return}toast("作品を削除しました");openList()};
 $("allNav").onclick=openList;
 db.auth.getSession().then(({data})=>{currentUser=data.session?.user||null;if(currentUser)showApp();else showAuth()});
-db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(currentUser){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser.email||""}else showAuth()});
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(currentUser){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=currentUser.email?.split("@")[0] ? "ログイン番号："+currentUser.email.split("@")[0] : ""}else showAuth()});
 </script>
 </body>
 </html>
