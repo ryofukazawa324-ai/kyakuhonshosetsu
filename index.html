@@ -76,7 +76,7 @@
 <div id="toast" class="toast hidden" role="status"></div>
 <script>
 const SUPABASE_URL = "https://gwmwynjkhxaywknhakcw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lGmCtn4giQA0585yjQb5yw_a9ptnK6Q";
+const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3bXd5bmpraHhheXdrbmhha2N3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxMzI1NzIsImV4cCI6MjEwNDcwODU3Mn0.ysHhbx9inWY43BhiHVay0mKjIzLFmCqrWYaG5rePvrA";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 let currentUser = null, currentId = null, stories = [], signupMode = false, toastTimer = null;
