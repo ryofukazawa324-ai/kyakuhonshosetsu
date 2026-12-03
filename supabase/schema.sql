@@ -10,6 +10,7 @@ create table if not exists public.story_projects (
   characters text not null default '',
   worldbuilding text not null default '',
   notes text not null default '',
+  body text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
