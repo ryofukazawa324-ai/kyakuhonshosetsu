@@ -59,3 +59,16 @@ drop trigger if exists set_story_projects_updated_at on public.story_projects;
 create trigger set_story_projects_updated_at
 before update on public.story_projects
 for each row execute function public.set_story_projects_updated_at();
+
+-- Four-digit login credentials. Access is restricted to the server-side Edge Function.
+create table if not exists public.story_login_credentials (
+  login_code text primary key check (login_code ~ '^[0-9]{4}$'),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  pin_salt text not null,
+  pin_hash text not null,
+  failed_attempts integer not null default 0 check (failed_attempts >= 0),
+  locked_until timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.story_login_credentials enable row level security;
+revoke all privileges on public.story_login_credentials from anon, authenticated, public;
